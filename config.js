@@ -24,7 +24,9 @@ window.STREAM_CONFIG = {
   listenNativeKickGifts: false,
 
   // ---- Shiny odds — 1 in N ----
-  shinyOdds: 100,
+  // ⚠ FRIDAY SHINY SPECIAL (2026-08-01) — temporarily bumped from 100 → 5
+  // for the boosted-odds stream. REVERT to 100 after Friday's stream ends.
+  shinyOdds: 5,
 
   // ---- Legendary rarity weight (vs regular cards = 1.0) ----
   // The 5 Gen 1 legendaries (Articuno, Zapdos, Moltres, Mewtwo, Mew) are
@@ -66,6 +68,21 @@ window.STREAM_CONFIG = {
   // your call.
   cardBackImageUrl: 'https://raw.githubusercontent.com/amateurgamer18/pokemon-pack-overlay/main/backcard.png',
 
+  // ---- Production gate ----
+  // The overlay URL is public (GitHub Pages). To stop random viewers from
+  // loading it and polluting the shared Firebase state (auto-spawns, debug
+  // actions), the overlay only does "active" work when its URL contains
+  // ?live=<this token>. Use a random hard-to-guess string here.
+  //
+  // OBS browser source URL becomes:
+  //   https://amateurgamer18.github.io/pokemon-pack-overlay/overlay.html?live=YOUR_TOKEN
+  //
+  // Anyone loading just overlay.html (no token) gets a passive page — no
+  // spawn scheduling, no debug panel, no Firebase polling.
+  //
+  // CHANGE THIS to a random string of your own (~12+ chars). Don't share it.
+  productionToken: '7K9pN3xQrM8vWqZ2',
+
   // ---- Wild Pokémon spawn system ----
   // 3 random auto-spawns per stream. Timing is fully random within ranges
   // so viewers can't predict drops. One within the first hour, the other two
@@ -80,11 +97,25 @@ window.STREAM_CONFIG = {
     timeoutMs:        5 * 60 * 1000,   // viewers get 5 min to catch before Pokémon flees
     maxPerSession: 2,                  // auto-spawn cap per stream — one in first hour, one later (manual !spawn bypasses)
     catchPercent: 90,                  // also lives in streamerbot-pokecatch.cs (kept here for reference)
+    // Spawn rarity weighting — legendaries appear less often than common Pokémon.
+    // 0.05 = legendaries are 20× rarer than commons (HALF the weight of pack legendaries,
+    // which use 0.1 at the config root). This makes wild legendaries twice as rare
+    // as pack legendaries — gifters who pay have meaningfully better odds.
+    // Lower this for even rarer legendary wild spawns, raise it for more common.
+    legendaryWeight: 0.05,
     // OG-style catch sound. Plays the moment the pokéball animation starts.
     // Relative path — file must live next to overlay.html in your GitHub repo
     // (same approach as legendaryFanfareUrl above). Avoids CORS issues.
     // Leave blank to disable. Sound respects cfg.soundsEnabled / cfg.soundVolume.
     catchSoundUrl: 'pokemon-catch.mp3',
+    // Wild encounter music — loops while the Pokémon is on screen, stops the
+    // moment ANY viewer types !pokecatch (regardless of catch/miss). Volume
+    // respects cfg.soundVolume; we scale it down further (see below) so the
+    // music sits under your voice. Leave blank to disable.
+    spawnMusicUrl: 'wild-spawn-music.mp3',
+    // How much quieter the spawn music is relative to cfg.soundVolume.
+    // 0.5 = half as loud as other SFX. Tune if too loud / too quiet.
+    spawnMusicVolumeScale: 0.5,
   },
 
   // ---- Sound effects ----
