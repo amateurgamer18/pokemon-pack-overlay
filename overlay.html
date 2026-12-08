@@ -2664,7 +2664,7 @@ function xmasEventActive() {
 // Pokémon in KANTO_CARDS for type/hp lookup (Ash & Pikachu reuses
 // Pikachu's stats since Ash isn't a Pokémon himself). `slug` is the
 // stable key used in Firebase `/christmas_collection/<user>/<slug>`
-// and matches the filename at `assets/christmas-cards/<slug>.webp`.
+// and matches the filename at `christmas-cards/<slug>.webp`.
 const CHRISTMAS_ROSTER = [
   { slug: 'bulbasaur',             name: 'Bulbasaur',             pokemonId: 1   },
   { slug: 'charmander',            name: 'Charmander',            pokemonId: 4   },
@@ -2730,7 +2730,7 @@ function buildChristmasCard(entry, styleOverride) {
     christmas: true,
     xmasSlug: entry.slug,
     xmasChase: !!entry.chase,
-    customArtUrl: `assets/christmas-cards/${entry.slug}.webp`,
+    customArtUrl: `christmas-cards/${entry.slug}.webp`,
   };
   if (entry.illustrationRare) {
     card.illustrationRare = true;
@@ -3016,7 +3016,7 @@ function buildSceneDOM(card) {
   const tc = TYPE_COLORS[card.type] || TYPE_COLORS.Normal;
   const sprites = cardSprites(card.id);
   // Custom art wins when present (Christmas cards use locally-hosted
-  // festive PNGs/WebPs under assets/christmas-cards/). Falls back to
+  // festive PNGs/WebPs under christmas-cards/). Falls back to
   // the normal PokéAPI sprite path for everything else.
   const artUrl = card.customArtUrl || (card.shiny ? sprites.shiny : sprites.standard);
   // Aura colour: type colour normally, rainbow handled via CSS keyframes for shinies.

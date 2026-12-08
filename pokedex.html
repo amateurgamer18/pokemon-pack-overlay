@@ -3689,7 +3689,7 @@ function renderChristmas() {
         : '';
     return `
       <div class="${classes.join(' ')}" title="${escapeHtml(entry.name)}${have ? '' : ' (not yet collected)'}">
-        <div class="art">${have ? `<img src="assets/christmas-cards/${entry.slug}.webp" alt="${escapeHtml(entry.name)}" loading="lazy">` : ''}</div>
+        <div class="art">${have ? `<img src="christmas-cards/${entry.slug}.webp" alt="${escapeHtml(entry.name)}" loading="lazy">` : ''}</div>
         ${badge}
         <div class="label">${have ? escapeHtml(entry.name) : '???'}</div>
       </div>
