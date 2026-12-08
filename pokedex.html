@@ -3906,7 +3906,9 @@ function render() {
   // show the 14-card xmas grid. All regular-dex rendering below is skipped.
   const isXmas = currentDex === 'christmas';
   const xmasView = document.getElementById('christmas-view');
-  if (xmasView) xmasView.style.display = isXmas ? '' : 'none';
+  // Explicit 'block' / 'grid' / 'flex' needed — setting style.display = ''
+  // would let the matching CSS rule (`#christmas-view { display: none }`) win.
+  if (xmasView) xmasView.style.display = isXmas ? 'block' : 'none';
   // Hide the regular grid + filter bar when on Christmas tab
   const normalGrid = document.getElementById('grid');
   const filterBar = document.getElementById('filters');
