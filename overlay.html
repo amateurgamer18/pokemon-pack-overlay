@@ -694,8 +694,10 @@
     100% { box-shadow: 0 0 0 6px #0c6b2e, 0 20px 40px rgba(0,0,0,.5), 0 0 90px rgba(255,210,80,.8); }
   }
 
-  /* Hide the type badge on Christmas cards — cleaner look, type is obvious */
-  .card-front.xmas .type-badge { display: none; }
+  /* Hide the type badge on Christmas cards — cleaner look, type is obvious.
+     !important needed because the main .card-front .art .type-badge rule
+     (same specificity) is declared later in the stylesheet and otherwise wins. */
+  .card-front.xmas .art .type-badge { display: none !important; }
 
   /* Pokémon art slightly bigger on xmas cards (regular is 92%) */
   .card-front.xmas .art img {
