@@ -1974,24 +1974,29 @@
   #christmas-view { display: none; margin-top: 16px; }
 
   .xmas-hero {
-    background: linear-gradient(135deg, rgba(200,22,45,.15) 0%, rgba(12,107,46,.15) 100%);
+    background:
+      linear-gradient(135deg, rgba(10,20,40,.78) 0%, rgba(10,20,40,.55) 55%, rgba(10,20,40,.78) 100%),
+      url('christmas-cards/dex-banner.webp') center / cover no-repeat;
     border: 2px solid #c8162d;
     border-radius: 12px;
     padding: 20px 24px;
     margin-bottom: 20px;
     position: relative;
     overflow: hidden;
+    box-shadow: 0 0 40px rgba(220,30,30,.35) inset;
   }
   .xmas-hero h2 {
     margin: 0 0 6px;
-    color: #c8162d;
+    color: #ffcc33;
     font-size: 24px;
     letter-spacing: 1px;
+    text-shadow: 0 2px 4px rgba(0,0,0,.8), 0 0 14px rgba(0,0,0,.6);
   }
   .xmas-hero .sub {
-    color: var(--text-dim);
+    color: #fff;
     font-size: 13px;
     margin-bottom: 14px;
+    text-shadow: 0 1px 3px rgba(0,0,0,.9);
   }
   .xmas-hero .progress-wrap {
     background: rgba(0,0,0,.15);
