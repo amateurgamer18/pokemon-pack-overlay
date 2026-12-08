@@ -494,6 +494,504 @@
     100% { transform: translateY(10px) rotate(0deg); opacity: .85; }
   }
 
+  /* ============================================================
+     CHRISTMAS EVENT STYLING (2026)
+     Activated by .scene.xmas-pull — set when card.christmas === true
+     in buildSceneDOM. All rules below are scoped so they only affect
+     Christmas pulls; regular/shiny/legendary pulls are untouched.
+     ============================================================ */
+
+  /* ============================================================
+     CINEMATIC INTRO — plays BEFORE the pack appears on Christmas pulls.
+     Sequence (times relative to scene creation):
+       0.00s  : scene mounts, ambient snow starts
+       0.00s  : .xmas-intro class added → dim screen fades in, banner slides down from top
+       0.05s  : Sfx.xmasBells() chimes
+       2.80s  : .xmas-intro removed, .xmas-intro-exit added → banner slides up and out
+       3.20s  : .xmas-intro-exit removed, normal pack enter flow resumes
+     ============================================================ */
+  .xmas-intro-screen {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 40%, rgba(10,20,40,.55) 0%, rgba(0,0,0,.75) 100%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 8;
+    transition: opacity .5s ease-in;
+  }
+  .scene.xmas-intro .xmas-intro-screen { opacity: 1; }
+  .scene.xmas-intro-exit .xmas-intro-screen {
+    opacity: 0;
+    transition: opacity .6s ease-out;
+  }
+
+  .xmas-intro-banner {
+    position: absolute;
+    left: 50%;
+    top: 22%;
+    transform: translate(-50%, -260px);
+    background: linear-gradient(180deg, #c8162d 0%, #8f0e1e 100%);
+    color: #fff;
+    font-family: 'Impact', 'Arial Black', sans-serif;
+    font-weight: 900;
+    font-size: 54px;
+    text-align: center;
+    padding: 36px 72px;
+    border: 6px solid #ffcc33;
+    border-radius: 14px;
+    box-shadow:
+      0 12px 32px rgba(0,0,0,.65),
+      0 0 80px rgba(255,210,80,.75),
+      0 0 0 3px #0c6b2e inset;
+    opacity: 0;
+    z-index: 10;
+    text-shadow: 0 3px 5px rgba(0,0,0,.55), 0 0 20px rgba(255,210,80,.6);
+    letter-spacing: 3px;
+    line-height: 1.25;
+    white-space: nowrap;
+    transition:
+      transform .7s cubic-bezier(.34,1.56,.64,1),
+      opacity .4s ease-out;
+  }
+  .xmas-intro-banner .viewer {
+    display: block;
+    margin-top: 6px;
+    color: #ffcc33;
+    font-size: 48px;
+    text-shadow: 0 3px 5px rgba(0,0,0,.6);
+  }
+  .scene.xmas-intro .xmas-intro-banner {
+    transform: translate(-50%, 0) rotate(-1.5deg);
+    opacity: 1;
+  }
+  .scene.xmas-intro-exit .xmas-intro-banner {
+    transform: translate(-50%, -260px) rotate(2deg);
+    opacity: 0;
+    transition: transform .4s ease-in, opacity .3s ease-in;
+  }
+
+  /* ============================================================
+     CHRISTMAS GIFT-WRAP PACK — swaps the standard red/pokeball pack
+     for a wrapped-present look (red+white diagonal stripes, gold cross
+     ribbon, bow on top) while preserving the existing spin + rip + burst
+     animation hooks. All regular .pack-* rules still apply, just restyled.
+     ============================================================ */
+  .scene.xmas-pull .pack {
+    background:
+      /* gift-wrap diagonal stripes — red with white bands */
+      repeating-linear-gradient(45deg,
+        #c8162d 0 22px,
+        #a01020 22px 28px,
+        #c8162d 28px 50px,
+        #fff 50px 56px);
+    box-shadow:
+      inset 0 0 30px rgba(0,0,0,.35),
+      0 0 0 3px #ffcc33 inset,
+      0 20px 60px rgba(0,0,0,.6);
+  }
+  /* Hide the Pokémon TCG branding — this pack is a gift, not a product */
+  .scene.xmas-pull .pack-logo { display: none; }
+  .scene.xmas-pull .pokeball { display: none; }
+  /* Pack foil layer gets a gold shimmer tint instead of blue */
+  .scene.xmas-pull .pack-foil {
+    background:
+      repeating-linear-gradient(115deg, transparent 0px, transparent 8px, rgba(255,210,80,.08) 8px, rgba(255,210,80,.08) 16px);
+  }
+  /* Horizontal gold stripes become gold-and-green ribbon bands */
+  .scene.xmas-pull .pack-stripe {
+    background: linear-gradient(180deg, #ffcc33 0%, #cc8800 100%);
+    box-shadow: 0 3px 0 0 #0c6b2e inset, 0 -3px 0 0 #0c6b2e inset;
+  }
+
+  /* Vertical gold ribbon down the center of the pack */
+  .scene.xmas-pull .xmas-pack-ribbon-v {
+    position: absolute;
+    left: 50%;
+    top: 0; bottom: 0;
+    width: 50px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #ffcc33 0%, #cc8800 100%);
+    box-shadow: 3px 0 0 0 #0c6b2e inset, -3px 0 0 0 #0c6b2e inset;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* Bow sits on top of where the vertical + horizontal ribbons meet */
+  .scene.xmas-pull .xmas-pack-bow {
+    position: absolute;
+    left: 50%; top: 55%;
+    transform: translate(-50%, -50%);
+    width: 180px; height: 120px;
+    z-index: 3;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,.55));
+  }
+
+  /* Replace the white firework sparks with drifting snowflakes */
+  .scene.xmas-pull .pack-burst .spark {
+    background: none !important;
+    box-shadow: none !important;
+    color: #fff;
+    font-size: 26px;
+    text-shadow: 0 0 10px #cfe8ff, 0 0 20px rgba(200,230,255,.8);
+    display: flex; align-items: center; justify-content: center;
+    width: auto !important; height: auto !important;
+  }
+  .scene.xmas-pull .pack-burst .spark::before {
+    content: '❄';
+    display: block;
+  }
+
+  /* Ambient snowfall — gently drifting for the full scene duration */
+  .snowfall {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 7;
+    opacity: 0;
+    transition: opacity .4s ease-in;
+  }
+  .scene.xmas-pull .snowfall { opacity: 1; }
+  .snowflake {
+    position: absolute;
+    top: -40px;
+    color: #fff;
+    text-shadow: 0 0 6px rgba(200,230,255,.9);
+    user-select: none;
+    animation: snowDrift linear infinite;
+  }
+  @keyframes snowDrift {
+    0%   { transform: translateX(0) translateY(0) rotate(0deg); opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 1; }
+    100% { transform: translateX(var(--sway, 30px)) translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* Festive card frame — wraps the regular card front for Christmas pulls.
+     Pine wreath/garland SVG wraps all four edges; content insets to clear it.
+     Subtle snowflake pattern on background; warm red/gold glow pulses. */
+  .card-front.xmas {
+    background:
+      radial-gradient(circle at 12% 18%, rgba(200,230,255,.35) 0 2px, transparent 3px),
+      radial-gradient(circle at 38% 72%, rgba(200,230,255,.3) 0 2px, transparent 3px),
+      radial-gradient(circle at 68% 24%, rgba(200,230,255,.28) 0 2px, transparent 3px),
+      radial-gradient(circle at 88% 62%, rgba(200,230,255,.32) 0 2px, transparent 3px),
+      radial-gradient(circle at 22% 54%, rgba(200,230,255,.28) 0 2px, transparent 3px),
+      linear-gradient(180deg, #fff8f0 0%, #ffe8e8 100%);
+    /* Keep the red outer frame; wrap it with a thin evergreen outline
+       OUTSIDE (no inset) to break up the red without eating into it. */
+    border-color: #8f0e1e;
+    box-shadow:
+      0 0 0 6px #0c6b2e,
+      0 20px 40px rgba(0,0,0,.5),
+      0 0 60px rgba(220,30,30,.55);
+    animation: xmasGlow 3s ease-in-out infinite alternate;
+    overflow: hidden;
+  }
+  @keyframes xmasGlow {
+    0%   { box-shadow: 0 0 0 6px #0c6b2e, 0 20px 40px rgba(0,0,0,.5), 0 0 60px rgba(220,30,30,.55); }
+    100% { box-shadow: 0 0 0 6px #0c6b2e, 0 20px 40px rgba(0,0,0,.5), 0 0 90px rgba(255,210,80,.8); }
+  }
+
+  /* Hide the type badge on Christmas cards — cleaner look, type is obvious */
+  .card-front.xmas .type-badge { display: none; }
+
+  /* Pokémon art slightly bigger on xmas cards (regular is 92%) */
+  .card-front.xmas .art img {
+    width: 97%;
+    height: 97%;
+  }
+
+  /* Glow halos around each twinkling light — makes bulbs feel like real lights */
+  .card-front.xmas .xmas-wreath .light {
+    filter: drop-shadow(0 0 6px currentColor);
+  }
+
+  /* Pine wreath/garland — inline SVG wrapping the card edges on all 4 sides.
+     Positioned absolute inset:0 so it scales to whatever card dimensions. */
+  .card-front.xmas .xmas-wreath {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  /* Twinkling lights woven into the garland — SVG circles with pulsing opacity */
+  .card-front.xmas .xmas-wreath .light {
+    animation: xmasTwinkle 1.4s ease-in-out infinite;
+  }
+  @keyframes xmasTwinkle {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: .4; }
+  }
+
+  /* Christmas ribbon — sits as a TAG just below the Pokémon art,
+     with clearance above the dex-number footer so they don't overlap. */
+  .card-front.xmas .xmas-ribbon {
+    position: absolute;
+    bottom: 110px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #c8162d 0%, #8f0e1e 100%);
+    color: #fff;
+    font-weight: 900;
+    font-size: 10px;
+    letter-spacing: 2px;
+    padding: 4px 18px;
+    border: 2px solid #ffcc33;
+    border-radius: 3px;
+    box-shadow:
+      0 3px 6px rgba(0,0,0,.45),
+      0 0 0 1px rgba(255,255,255,.3) inset,
+      0 0 12px rgba(255,210,80,.6);
+    text-shadow: 0 1px 0 rgba(0,0,0,.5);
+    z-index: 5;
+    white-space: nowrap;
+  }
+  .card-front.xmas .xmas-ribbon::before,
+  .card-front.xmas .xmas-ribbon::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 8px; height: 8px;
+    background: inherit;
+    border: 2px solid #ffcc33;
+    transform: translateY(-50%);
+  }
+  .card-front.xmas .xmas-ribbon::before { left: -9px; border-right: none; }
+  .card-front.xmas .xmas-ribbon::after  { right: -9px; border-left: none; }
+
+  /* Content insets — pull header/art/footer in so the wreath doesn't eat them.
+     The wreath SVG uses ~40px per side; content inset here matches that. */
+  .card-front.xmas .header {
+    margin-top: 48px;
+    margin-left: 44px;
+    margin-right: 44px;
+    position: relative;
+    z-index: 4;
+  }
+  .card-front.xmas .art {
+    margin-left: 44px;
+    margin-right: 44px;
+    position: relative;
+    z-index: 4;
+  }
+  .card-front.xmas .footer {
+    margin-left: 44px;
+    margin-right: 44px;
+    margin-bottom: 48px;
+    position: relative;
+    z-index: 4;
+  }
+  .card-front.xmas .name { color: #c8162d; }
+  .card-front.xmas .footer .dex { color: #0c6b2e; }
+  .card-front.xmas .footer .rarity .star {
+    color: #c8162d;
+    text-shadow: 0 0 6px rgba(255,210,80,.8);
+  }
+
+  /* ============================================================
+     ILLUSTRATION RARES — the two bonus full-scene cards (A Pokémon
+     Christmas + Winter Wonderland). Two visual styles, toggled via
+     card.illustrationStyle: 'minimal' (TCG card style, full-bleed art,
+     thin silver foil border, overlaid name/HP) or 'wreath' (keeps the
+     garland but thinner + adds a holo "ILLUSTRATION RARE" badge).
+     ============================================================ */
+
+  /* ---- Shared: rainbow holo shimmer that sweeps diagonally across the
+     entire card every ~3s. Makes both styles feel foil-stamped. ---- */
+  .card-front.xmas.ir::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg,
+      transparent 30%,
+      rgba(255,255,255,.45) 47%,
+      rgba(255,220,255,.55) 50%,
+      rgba(200,240,255,.5) 53%,
+      transparent 70%);
+    background-size: 250% 250%;
+    background-position: -150% 0%;
+    mix-blend-mode: overlay;
+    animation: xmasHoloSweep 3s linear infinite;
+    pointer-events: none;
+    z-index: 9;
+  }
+  @keyframes xmasHoloSweep {
+    0%   { background-position: -150% 0%; }
+    100% { background-position:  150% 0%; }
+  }
+
+  /* ---- Option B — "minimal" TCG-illustration-rare style ----
+     Full-bleed art, thin silver metallic border, overlaid name/HP/tag.
+     The wreath SVG + Christmas ribbon are hidden; the art IS the card. */
+  .card-front.xmas.ir-minimal {
+    background: #0a0a0a;
+    border-color: #c0c0c0;
+    box-shadow:
+      0 0 0 2px #e8e8e8 inset,
+      0 0 0 4px #7a7a7a inset,
+      0 0 0 6px #e8e8e8,
+      0 20px 40px rgba(0,0,0,.5),
+      0 0 50px rgba(220,30,30,.4);
+    animation: irMinimalGlow 4s ease-in-out infinite alternate;
+    overflow: hidden;
+  }
+  @keyframes irMinimalGlow {
+    0%   { box-shadow: 0 0 0 2px #e8e8e8 inset, 0 0 0 4px #7a7a7a inset, 0 0 0 6px #e8e8e8, 0 20px 40px rgba(0,0,0,.5), 0 0 50px rgba(220,30,30,.4); }
+    100% { box-shadow: 0 0 0 2px #fff inset, 0 0 0 4px #9a9a9a inset, 0 0 0 6px #fff, 0 20px 40px rgba(0,0,0,.5), 0 0 80px rgba(255,210,80,.65); }
+  }
+  /* Hide the wreath, standard header/footer, ribbon on minimal style */
+  .card-front.xmas.ir-minimal .xmas-wreath,
+  .card-front.xmas.ir-minimal .header,
+  .card-front.xmas.ir-minimal .footer,
+  .card-front.xmas.ir-minimal .xmas-ribbon { display: none; }
+
+  /* Full-bleed art — fills the entire card, no container padding */
+  .card-front.xmas.ir-minimal .art {
+    position: absolute;
+    inset: 6px;
+    margin: 0;
+    border: none;
+    border-radius: 2px;
+    overflow: hidden;
+    z-index: 2;
+  }
+  .card-front.xmas.ir-minimal .art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: none;
+  }
+  .card-front.xmas.ir-minimal .art::before { display: none; }
+
+  /* Overlay row at the top: Pokémon name + HP, drop-shadow for legibility */
+  .card-front.xmas.ir-minimal .ir-top {
+    position: absolute;
+    top: 12px;
+    left: 18px; right: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    z-index: 6;
+    pointer-events: none;
+    font-family: 'Impact', 'Arial Black', sans-serif;
+  }
+  .card-front.xmas.ir-minimal .ir-name {
+    color: #fff;
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: -.5px;
+    text-shadow: 2px 2px 0 #000, 0 0 10px rgba(0,0,0,.8), 0 2px 4px rgba(0,0,0,.9);
+  }
+  .card-front.xmas.ir-minimal .ir-hp {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-shadow: 2px 2px 0 #000, 0 0 10px rgba(0,0,0,.8);
+  }
+  .card-front.xmas.ir-minimal .ir-hp .num {
+    font-size: 24px;
+    margin-left: 4px;
+    color: #ffcc33;
+  }
+
+  /* Bottom bar: CHRISTMAS 2026 ✦ ILLUSTRATION RARE */
+  .card-front.xmas.ir-minimal .ir-bottom {
+    position: absolute;
+    bottom: 12px;
+    left: 12px; right: 12px;
+    padding: 6px 14px;
+    background: linear-gradient(180deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.9) 100%);
+    border: 1px solid #c0c0c0;
+    border-radius: 3px;
+    color: #fff;
+    font-family: 'Impact', 'Arial Black', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    text-align: center;
+    z-index: 6;
+    text-shadow: 0 1px 0 #000;
+    box-shadow: 0 2px 6px rgba(0,0,0,.4);
+  }
+  .card-front.xmas.ir-minimal .ir-bottom .sep { color: #ffcc33; margin: 0 8px; }
+  .card-front.xmas.ir-minimal .ir-bottom .tier { color: #ffcc33; }
+
+  /* ---- Option A — "wreath" style ----
+     Keep the garland but thin it so the full-scene art has room. Add a
+     holo "ILLUSTRATION RARE" badge in the top-right corner. */
+  .card-front.xmas.ir-wreath .xmas-wreath {
+    opacity: 0.5;
+    transform: scale(0.88);
+    transform-origin: center;
+  }
+  .card-front.xmas.ir-wreath .header,
+  .card-front.xmas.ir-wreath .footer {
+    margin-left: 32px;
+    margin-right: 32px;
+  }
+  .card-front.xmas.ir-wreath .art {
+    margin-left: 32px;
+    margin-right: 32px;
+  }
+  .card-front.xmas.ir-wreath .art img {
+    object-fit: cover;
+    width: 100%;
+    height: 100%;
+  }
+  .card-front.xmas.ir-wreath .ir-badge {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    padding: 4px 10px;
+    background: linear-gradient(135deg, #ffcc33 0%, #fff8c0 50%, #ffcc33 100%);
+    background-size: 200% 200%;
+    animation: irBadgeShine 2s linear infinite;
+    color: #8f0e1e;
+    font-family: 'Impact', 'Arial Black', sans-serif;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    font-weight: 900;
+    border: 2px solid #8f0e1e;
+    border-radius: 3px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.5), 0 0 12px rgba(255,210,80,.8);
+    z-index: 7;
+    pointer-events: none;
+    text-shadow: 0 1px 0 rgba(255,255,255,.4);
+  }
+  @keyframes irBadgeShine {
+    0%   { background-position: 0% 0%; }
+    100% { background-position: 200% 0%; }
+  }
+
+  /* Gentle in-card snowfall over the art area */
+  .card-front.xmas .art {
+    position: relative;
+    z-index: 4;
+  }
+  .card-front.xmas .art::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255,255,255,.9) 0 2px, transparent 3px),
+      radial-gradient(circle at 70% 35%, rgba(255,255,255,.9) 0 2px, transparent 3px),
+      radial-gradient(circle at 40% 60%, rgba(255,255,255,.9) 0 2px, transparent 3px),
+      radial-gradient(circle at 85% 75%, rgba(255,255,255,.9) 0 2px, transparent 3px),
+      radial-gradient(circle at 25% 85%, rgba(255,255,255,.9) 0 2px, transparent 3px);
+    animation: xmasCardSnow 8s linear infinite;
+    pointer-events: none;
+    opacity: .7;
+    z-index: 2;
+  }
+  @keyframes xmasCardSnow {
+    0%   { transform: translateY(-100%); }
+    100% { transform: translateY(100%); }
+  }
+
   /* Explosion sparks — burst outward from the rip line */
   .pack-burst {
     position: absolute;
@@ -1681,6 +2179,55 @@ const Sfx = {
     return buf;
   },
 
+  // -------- Jingle bells chime (Christmas intro sting) --------
+  // Fires when the "A Christmas Card for @viewer" banner slides in.
+  // Mix of three bell tones (G5, B5, D6 roughly) plus a brief jingle-shake
+  // rattle. ~1.1s total.
+  xmasBells() {
+    if (!this.enabled()) return;
+    const c = this._getCtx();
+    const t = c.currentTime;
+    const master = c.createGain();
+    master.gain.value = 0.45 * cfg.soundVolume;
+    master.connect(c.destination);
+
+    // Three overlapping bell tones (G5 → B5 → D6) with triangle+sine mix
+    // for a shimmery hand-bell timbre.
+    const freqs = [784, 988, 1175];
+    freqs.forEach((f, i) => {
+      const start = t + i * 0.18;
+      [1, 2, 3].forEach(h => {
+        const o = c.createOscillator();
+        o.type = h === 1 ? 'triangle' : 'sine';
+        o.frequency.value = f * h;
+        const g = c.createGain();
+        g.gain.setValueAtTime(0, start);
+        g.gain.linearRampToValueAtTime(0.35 / h, start + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, start + 0.9);
+        o.connect(g).connect(master);
+        o.start(start); o.stop(start + 0.95);
+      });
+    });
+
+    // Jingle-shake — short high-pitched filtered noise burst layered
+    // underneath, imitating sleigh-bell sizzle.
+    for (let i = 0; i < 4; i++) {
+      const offset = 0.05 + i * 0.22;
+      const n = c.createBufferSource();
+      n.buffer = this._noise(c, 0.18);
+      const nf = c.createBiquadFilter();
+      nf.type = 'bandpass';
+      nf.frequency.value = 5000 + Math.random() * 1500;
+      nf.Q.value = 6;
+      const ng = c.createGain();
+      ng.gain.setValueAtTime(0, t + offset);
+      ng.gain.linearRampToValueAtTime(0.18, t + offset + 0.02);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + offset + 0.18);
+      n.connect(nf).connect(ng).connect(master);
+      n.start(t + offset); n.stop(t + offset + 0.2);
+    }
+  },
+
   // -------- Pack tear --------
   packTear() {
     if (!this.enabled()) return;
@@ -2031,7 +2578,166 @@ const Store = {
       fetch(`${base}/completers.json`, { method: 'DELETE' }),
     ]);
   },
+
+  /* ---- Christmas event 2026 ---- */
+  async getChristmasCredits(user) {
+    const k = userKey(user);
+    if (!cfg.firebaseUrl) return 0;
+    try {
+      const r = await fetch(`${cfg.firebaseUrl.replace(/\/$/,'')}/christmas_credits/${encodeURIComponent(k)}.json`);
+      if (!r.ok) return 0;
+      const v = await r.json();
+      return typeof v === 'number' ? v : 0;
+    } catch (e) { return 0; }
+  },
+  async setChristmasCredits(user, n) {
+    const k = userKey(user);
+    if (!cfg.firebaseUrl) return;
+    try {
+      await fetch(`${cfg.firebaseUrl.replace(/\/$/,'')}/christmas_credits/${encodeURIComponent(k)}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(n),
+      });
+    } catch (e) { console.warn('xmas credit write failed:', e); }
+  },
+  async getChristmasCollection(user) {
+    const k = userKey(user);
+    if (!cfg.firebaseUrl) return {};
+    try {
+      const r = await fetch(`${cfg.firebaseUrl.replace(/\/$/,'')}/christmas_collection/${encodeURIComponent(k)}.json`);
+      if (!r.ok) return {};
+      const v = await r.json();
+      return v && typeof v === 'object' ? v : {};
+    } catch (e) { return {}; }
+  },
+  async saveChristmasPull(user, entry, gifter) {
+    const k = userKey(user);
+    if (!cfg.firebaseUrl) return;
+    try {
+      await fetch(`${cfg.firebaseUrl.replace(/\/$/,'')}/christmas_collection/${encodeURIComponent(k)}.json`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          [entry.slug]: {
+            name: entry.name,
+            pulledAt: Date.now(),
+            gifter: gifter || null,
+            chase: !!entry.chase,
+          },
+          _meta: { displayName: String(user || '').trim() || k },
+        }),
+      });
+    } catch (e) { console.warn('xmas pull write failed:', e); }
+  },
 };
+
+/* ============================================================
+   CHRISTMAS EVENT 2026 — parallel economy
+   ============================================================
+   Runs alongside the regular pack economy. Every gift sub (or 500
+   kicks worth) increments BOTH the regular credit counter AND the
+   Christmas credit counter. When Christmas credits hit XMAS_THRESHOLD
+   (5), a Christmas pack queues and plays after any regular packs
+   earned from the same event. Cards come from the 12-item roster
+   below — no dupes within a viewer's set, Charizard weighted rarer.
+
+   Event window: Dec 8 2026 → Jan 1 2027. Outside the window, Christmas
+   credits aren't incremented. On Jan 1, a separate cleanup script
+   (not in overlay) converts leftover Christmas credits to regular
+   pack credits per the economy decision.
+
+   Completed set: if all 12 cards are owned, each new Christmas credit
+   threshold hit rolls into +1 regular credit instead.
+   ============================================================ */
+const XMAS_EVENT_START = new Date('2026-12-08T00:00:00').getTime();
+const XMAS_EVENT_END   = new Date('2027-01-01T00:00:00').getTime();
+const XMAS_THRESHOLD   = 5;    // subs per Christmas card
+const XMAS_CHASE_WEIGHT = 0.7; // legacy fallback; per-entry `weight` field preferred
+
+function xmasEventActive() {
+  const now = Date.now();
+  return cfg.xmasEventEnabled !== false && now >= XMAS_EVENT_START && now < XMAS_EVENT_END;
+}
+
+// The 12-card Christmas Collection. `pokemonId` references the base
+// Pokémon in KANTO_CARDS for type/hp lookup (Ash & Pikachu reuses
+// Pikachu's stats since Ash isn't a Pokémon himself). `slug` is the
+// stable key used in Firebase `/christmas_collection/<user>/<slug>`
+// and matches the filename at `assets/christmas-cards/<slug>.webp`.
+const CHRISTMAS_ROSTER = [
+  { slug: 'bulbasaur',             name: 'Bulbasaur',             pokemonId: 1   },
+  { slug: 'charmander',            name: 'Charmander',            pokemonId: 4   },
+  { slug: 'squirtle',              name: 'Squirtle',              pokemonId: 7   },
+  { slug: 'santa-pikachu',         name: 'Santa Pikachu',         pokemonId: 25  },
+  { slug: 'festive-pikachu',       name: 'Festive Pikachu',       pokemonId: 25  },
+  { slug: 'ash-pikachu',           name: 'Ash & Pikachu',         pokemonId: 25  },
+  { slug: 'eevee',                 name: 'Eevee',                 pokemonId: 133 },
+  { slug: 'jigglypuff',            name: 'Jigglypuff',            pokemonId: 39  },
+  { slug: 'snorlax',               name: 'Snorlax',               pokemonId: 143 },
+  { slug: 'meowth',                name: 'Meowth',                pokemonId: 52  },
+  { slug: 'gengar',                name: 'Gengar',                pokemonId: 94  },
+  { slug: 'charizard',             name: 'Charizard',             pokemonId: 6,   chase: true, weight: 0.7 },
+  // Illustration Rares — full-scene Pokémon-TCG-style art, weighted midway
+  // between regulars (1.0) and the Charizard chase (0.33). Feel special
+  // without being so rare viewers give up on them.
+  { slug: 'a-pokemon-christmas',   name: 'A Pokémon Christmas',   pokemonId: 25,  illustrationRare: true, weight: 0.6 },
+  { slug: 'winter-wonderland',     name: 'Winter Wonderland',     pokemonId: 25,  illustrationRare: true, weight: 0.6 },
+];
+
+// Pick an unowned Christmas card for the viewer. Charizard (the chase)
+// gets a 0.33 weight relative to the 11 others' 1.0. Returns null when
+// the viewer has already collected all 12.
+function pickChristmasCardFor(xmasCollection) {
+  const owned = new Set(Object.keys(xmasCollection || {}));
+  const pool = CHRISTMAS_ROSTER.filter(e => !owned.has(e.slug));
+  if (pool.length === 0) return null;
+  // Per-entry weight wins; falls back to the chase constant, else 1.0
+  const weights = pool.map(e => {
+    if (typeof e.weight === 'number') return e.weight;
+    if (e.chase) return XMAS_CHASE_WEIGHT;
+    return 1;
+  });
+  const total = weights.reduce((a, b) => a + b, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < pool.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return pool[i];
+  }
+  return pool[pool.length - 1];
+}
+
+// Build the full card object the overlay expects for playPack(gifter, card).
+// Copies type/hp from the roster entry's base Pokémon in KANTO_CARDS and
+// stamps the custom festive art URL so buildSceneDOM swaps it in over the
+// regular PokéAPI sprite path.
+// Default style for illustration-rare pulls. Options: 'minimal' (TCG-card
+// style — full-bleed art, thin silver border, overlaid name/HP) or 'wreath'
+// (keeps the garland but much thinner + adds holo badge). Set here in one
+// place so flipping between the two for live streams is a one-line change.
+// debugXmas('slug', 'minimal'|'wreath') overrides for A/B previewing.
+const XMAS_IR_DEFAULT_STYLE = 'minimal';
+
+function buildChristmasCard(entry, styleOverride) {
+  const baseStats = (typeof KANTO_CARDS !== 'undefined')
+    ? KANTO_CARDS.find(c => c.id === entry.pokemonId)
+    : null;
+  const card = {
+    id: entry.pokemonId,
+    name: entry.name,
+    type: baseStats ? baseStats.type : 'Normal',
+    hp: baseStats ? baseStats.hp : 60,
+    christmas: true,
+    xmasSlug: entry.slug,
+    xmasChase: !!entry.chase,
+    customArtUrl: `assets/christmas-cards/${entry.slug}.webp`,
+  };
+  if (entry.illustrationRare) {
+    card.illustrationRare = true;
+    card.illustrationStyle = styleOverride || XMAS_IR_DEFAULT_STYLE;
+  }
+  return card;
+}
 
 /* ============================================================
    CARD SELECTION — no duplicates per viewer
@@ -2154,10 +2860,165 @@ async function getForcedCard(gifter) {
 /* ============================================================
    ANIMATION
    ============================================================ */
+// Christmas wreath SVG — pine-sprig garland wrapping all 4 edges of the card,
+// with red berries and twinkling colored lights woven through. Sized to the
+// card-front's intrinsic 380×530 (viewBox + preserveAspectRatio=none fit the
+// outer sprigs flush to the card edges). The .xmas-wreath wrapper is
+// z-index:3 in CSS so the SVG sits behind the header/art/footer (z:4) but
+// above the base card background.
+const XMAS_WREATH_SVG = `
+<svg class="xmas-wreath" viewBox="0 0 380 530" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="xBerry" cx="35%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#ff6666"/>
+      <stop offset="60%" stop-color="#c8162d"/>
+      <stop offset="100%" stop-color="#7a0e1a"/>
+    </radialGradient>
+    <radialGradient id="xGold" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff8c0"/>
+      <stop offset="60%" stop-color="#ffcc33"/>
+      <stop offset="100%" stop-color="#cc8800"/>
+    </radialGradient>
+    <g id="xSprig">
+      <ellipse cx="0" cy="0" rx="22" ry="14" fill="#0d5a24"/>
+      <ellipse cx="-5" cy="-4" rx="17" ry="10" fill="#1a7a35" opacity=".9"/>
+      <ellipse cx="4" cy="3" rx="15" ry="9" fill="#2a9245" opacity=".8"/>
+      <line x1="-20" y1="0" x2="-10" y2="-6" stroke="#1a7a35" stroke-width="1.4"/>
+      <line x1="-18" y1="5" x2="-8" y2="9" stroke="#0d5a24" stroke-width="1.4"/>
+      <line x1="14" y1="-5" x2="22" y2="-9" stroke="#1a7a35" stroke-width="1.4"/>
+      <line x1="16" y1="4" x2="22" y2="9" stroke="#2a9245" stroke-width="1.4"/>
+    </g>
+  </defs>
+
+  <!-- TOP strand -->
+  <g>
+    <use href="#xSprig" x="30" y="22"/>
+    <use href="#xSprig" x="65" y="20" transform="rotate(8 65 20)"/>
+    <use href="#xSprig" x="100" y="22"/>
+    <use href="#xSprig" x="135" y="20" transform="rotate(-6 135 20)"/>
+    <use href="#xSprig" x="170" y="22"/>
+    <use href="#xSprig" x="210" y="22"/>
+    <use href="#xSprig" x="245" y="20" transform="rotate(6 245 20)"/>
+    <use href="#xSprig" x="280" y="22"/>
+    <use href="#xSprig" x="315" y="20" transform="rotate(-8 315 20)"/>
+    <use href="#xSprig" x="350" y="22"/>
+  </g>
+
+  <!-- BOTTOM strand -->
+  <g>
+    <use href="#xSprig" x="30" y="508"/>
+    <use href="#xSprig" x="65" y="510" transform="rotate(-8 65 510)"/>
+    <use href="#xSprig" x="100" y="508"/>
+    <use href="#xSprig" x="135" y="510" transform="rotate(6 135 510)"/>
+    <use href="#xSprig" x="170" y="508"/>
+    <use href="#xSprig" x="210" y="508"/>
+    <use href="#xSprig" x="245" y="510" transform="rotate(-6 245 510)"/>
+    <use href="#xSprig" x="280" y="508"/>
+    <use href="#xSprig" x="315" y="510" transform="rotate(8 315 510)"/>
+    <use href="#xSprig" x="350" y="508"/>
+  </g>
+
+  <!-- LEFT strand -->
+  <g>
+    <use href="#xSprig" x="22" y="70" transform="rotate(90 22 70)"/>
+    <use href="#xSprig" x="22" y="115" transform="rotate(85 22 115)"/>
+    <use href="#xSprig" x="22" y="160" transform="rotate(90 22 160)"/>
+    <use href="#xSprig" x="22" y="205" transform="rotate(95 22 205)"/>
+    <use href="#xSprig" x="22" y="250" transform="rotate(90 22 250)"/>
+    <use href="#xSprig" x="22" y="295" transform="rotate(85 22 295)"/>
+    <use href="#xSprig" x="22" y="340" transform="rotate(90 22 340)"/>
+    <use href="#xSprig" x="22" y="385" transform="rotate(95 22 385)"/>
+    <use href="#xSprig" x="22" y="430" transform="rotate(90 22 430)"/>
+    <use href="#xSprig" x="22" y="475" transform="rotate(85 22 475)"/>
+  </g>
+
+  <!-- RIGHT strand -->
+  <g>
+    <use href="#xSprig" x="358" y="70" transform="rotate(90 358 70)"/>
+    <use href="#xSprig" x="358" y="115" transform="rotate(95 358 115)"/>
+    <use href="#xSprig" x="358" y="160" transform="rotate(90 358 160)"/>
+    <use href="#xSprig" x="358" y="205" transform="rotate(85 358 205)"/>
+    <use href="#xSprig" x="358" y="250" transform="rotate(90 358 250)"/>
+    <use href="#xSprig" x="358" y="295" transform="rotate(95 358 295)"/>
+    <use href="#xSprig" x="358" y="340" transform="rotate(90 358 340)"/>
+    <use href="#xSprig" x="358" y="385" transform="rotate(85 358 385)"/>
+    <use href="#xSprig" x="358" y="430" transform="rotate(90 358 430)"/>
+    <use href="#xSprig" x="358" y="475" transform="rotate(95 358 475)"/>
+  </g>
+
+  <!-- Red berries scattered through the pine -->
+  <circle cx="48" cy="20" r="5" fill="url(#xBerry)"/>
+  <circle cx="118" cy="22" r="5" fill="url(#xBerry)"/>
+  <circle cx="190" cy="20" r="5" fill="url(#xBerry)"/>
+  <circle cx="262" cy="22" r="5" fill="url(#xBerry)"/>
+  <circle cx="332" cy="20" r="5" fill="url(#xBerry)"/>
+  <circle cx="48" cy="510" r="5" fill="url(#xBerry)"/>
+  <circle cx="118" cy="508" r="5" fill="url(#xBerry)"/>
+  <circle cx="190" cy="510" r="5" fill="url(#xBerry)"/>
+  <circle cx="262" cy="508" r="5" fill="url(#xBerry)"/>
+  <circle cx="332" cy="510" r="5" fill="url(#xBerry)"/>
+  <circle cx="22" cy="95" r="5" fill="url(#xBerry)"/>
+  <circle cx="22" cy="185" r="5" fill="url(#xBerry)"/>
+  <circle cx="22" cy="275" r="5" fill="url(#xBerry)"/>
+  <circle cx="22" cy="365" r="5" fill="url(#xBerry)"/>
+  <circle cx="22" cy="455" r="5" fill="url(#xBerry)"/>
+  <circle cx="358" cy="95" r="5" fill="url(#xBerry)"/>
+  <circle cx="358" cy="185" r="5" fill="url(#xBerry)"/>
+  <circle cx="358" cy="275" r="5" fill="url(#xBerry)"/>
+  <circle cx="358" cy="365" r="5" fill="url(#xBerry)"/>
+  <circle cx="358" cy="455" r="5" fill="url(#xBerry)"/>
+
+  <!-- Corner-fill sprigs — close the gaps where top/bottom strands meet
+       the left/right strands. Each rotated to run diagonally into the corner. -->
+  <use href="#xSprig" x="24" y="24" transform="rotate(45 24 24)"/>
+  <use href="#xSprig" x="356" y="24" transform="rotate(-45 356 24)"/>
+  <use href="#xSprig" x="24" y="506" transform="rotate(-45 24 506)"/>
+  <use href="#xSprig" x="356" y="506" transform="rotate(45 356 506)"/>
+
+  <!-- Twinkling colored lights woven through — red, green, gold, blue cycle.
+       Inline color: matches fill so CSS drop-shadow(currentColor) glows right. -->
+  <circle class="light" cx="80" cy="22" r="6" fill="url(#xGold)" style="color:#ffcc33;animation-delay:0s"/>
+  <circle class="light" cx="150" cy="20" r="6" fill="#ff2d2d" style="color:#ff2d2d;animation-delay:.2s"/>
+  <circle class="light" cx="225" cy="22" r="6" fill="#3388ff" style="color:#3388ff;animation-delay:.4s"/>
+  <circle class="light" cx="295" cy="20" r="6" fill="url(#xGold)" style="color:#ffcc33;animation-delay:.6s"/>
+  <circle class="light" cx="80" cy="510" r="6" fill="#ff2d2d" style="color:#ff2d2d;animation-delay:.1s"/>
+  <circle class="light" cx="150" cy="508" r="6" fill="#3388ff" style="color:#3388ff;animation-delay:.3s"/>
+  <circle class="light" cx="225" cy="510" r="6" fill="url(#xGold)" style="color:#ffcc33;animation-delay:.5s"/>
+  <circle class="light" cx="295" cy="508" r="6" fill="#ff2d2d" style="color:#ff2d2d;animation-delay:.7s"/>
+  <circle class="light" cx="22" cy="140" r="6" fill="url(#xGold)" style="color:#ffcc33;animation-delay:.15s"/>
+  <circle class="light" cx="22" cy="230" r="6" fill="#ff2d2d" style="color:#ff2d2d;animation-delay:.35s"/>
+  <circle class="light" cx="22" cy="320" r="6" fill="#3388ff" style="color:#3388ff;animation-delay:.55s"/>
+  <circle class="light" cx="22" cy="410" r="6" fill="url(#xGold)" style="color:#ffcc33;animation-delay:.75s"/>
+  <circle class="light" cx="358" cy="140" r="6" fill="#ff2d2d" style="color:#ff2d2d;animation-delay:.25s"/>
+  <circle class="light" cx="358" cy="230" r="6" fill="url(#xGold)" style="color:#ffcc33;animation-delay:.45s"/>
+  <circle class="light" cx="358" cy="320" r="6" fill="#ff2d2d" style="color:#ff2d2d;animation-delay:.65s"/>
+  <circle class="light" cx="358" cy="410" r="6" fill="#3388ff" style="color:#3388ff;animation-delay:.85s"/>
+
+  <!-- Proper 2-loop red bow + gold center jewel + hanging gold bauble -->
+  <g transform="translate(0 -2)">
+    <!-- Left wing -->
+    <path d="M 148 0 L 185 20 L 148 40 Z" fill="#c8162d" stroke="#ffcc33" stroke-width="2"/>
+    <!-- Right wing -->
+    <path d="M 232 0 L 195 20 L 232 40 Z" fill="#c8162d" stroke="#ffcc33" stroke-width="2"/>
+    <!-- Center knot -->
+    <rect x="181" y="8" width="18" height="24" rx="2" fill="#c8162d" stroke="#ffcc33" stroke-width="2"/>
+    <!-- Center jewel -->
+    <circle cx="190" cy="20" r="3.5" fill="url(#xGold)"/>
+    <!-- Hanging thread + bauble ornament -->
+    <line x1="190" y1="32" x2="190" y2="42" stroke="#8f0e1e" stroke-width="2"/>
+    <circle cx="190" cy="50" r="8" fill="url(#xGold)" stroke="#8f0e1e" stroke-width="2"/>
+    <circle cx="187" cy="47" r="2" fill="#fff" opacity=".7"/>
+  </g>
+</svg>
+`;
+
 function buildSceneDOM(card) {
   const tc = TYPE_COLORS[card.type] || TYPE_COLORS.Normal;
   const sprites = cardSprites(card.id);
-  const artUrl = card.shiny ? sprites.shiny : sprites.standard;
+  // Custom art wins when present (Christmas cards use locally-hosted
+  // festive PNGs/WebPs under assets/christmas-cards/). Falls back to
+  // the normal PokéAPI sprite path for everything else.
+  const artUrl = card.customArtUrl || (card.shiny ? sprites.shiny : sprites.standard);
   // Aura colour: type colour normally, rainbow handled via CSS keyframes for shinies.
   const auraColor = tc.bg;
   // Optional custom card-back image URL from config (kept blank by default to
@@ -2182,6 +3043,34 @@ function buildSceneDOM(card) {
         <div class="pokeball"></div>
         <div class="pack-stripe bot"></div>
       </div>
+      ${card.christmas ? `
+        <!-- Vertical gold ribbon down the pack center + bow on top.
+             Pack rip animation on the horizontal pack-top/pack-bot still
+             works — the ribbon is a static overlay underneath those. -->
+        <div class="xmas-pack-ribbon-v"></div>
+        <svg class="xmas-pack-bow" viewBox="0 0 180 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="xBowGold" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fff8c0"/>
+              <stop offset="60%" stop-color="#ffcc33"/>
+              <stop offset="100%" stop-color="#cc8800"/>
+            </radialGradient>
+          </defs>
+          <!-- Left ribbon tail hanging below the bow -->
+          <path d="M 70 70 L 40 115 L 60 100 Z" fill="#8f0e1e" stroke="#ffcc33" stroke-width="2"/>
+          <!-- Right ribbon tail -->
+          <path d="M 110 70 L 140 115 L 120 100 Z" fill="#8f0e1e" stroke="#ffcc33" stroke-width="2"/>
+          <!-- Left wing -->
+          <path d="M 10 20 L 85 50 L 10 80 Z" fill="#c8162d" stroke="#ffcc33" stroke-width="3"/>
+          <!-- Right wing -->
+          <path d="M 170 20 L 95 50 L 170 80 Z" fill="#c8162d" stroke="#ffcc33" stroke-width="3"/>
+          <!-- Center knot -->
+          <rect x="75" y="30" width="30" height="40" rx="4" fill="#c8162d" stroke="#ffcc33" stroke-width="3"/>
+          <!-- Gold center jewel -->
+          <circle cx="90" cy="50" r="7" fill="url(#xBowGold)"/>
+          <circle cx="87" cy="47" r="2.5" fill="#fff" opacity=".7"/>
+        </svg>
+      ` : ''}
       <!-- explosion sparks burst from the rip line -->
       <div class="pack-burst"></div>
     </div>
@@ -2194,8 +3083,21 @@ function buildSceneDOM(card) {
           <div class="logo-bot">POKéMON</div>
         `}
       </div>
-      <div class="card-face card-front ${card.shiny ? 'shiny' : ''} ${card.legendary ? 'legendary' : ''}"
+      <div class="card-face card-front ${card.shiny ? 'shiny' : ''} ${card.legendary ? 'legendary' : ''} ${card.christmas ? 'xmas' : ''} ${card.illustrationRare ? 'ir ir-' + (card.illustrationStyle || 'minimal') : ''}"
            style="--type-bg:${tc.bg}; --type-border:${tc.border}; --type-text:${tc.text};">
+        ${card.christmas ? XMAS_WREATH_SVG + '<div class="xmas-ribbon">CHRISTMAS 2026</div>' : ''}
+        ${card.illustrationRare && (card.illustrationStyle || 'minimal') === 'minimal' ? `
+          <div class="ir-top">
+            <span class="ir-name">${escapeHtml(card.name)}</span>
+            <span class="ir-hp">HP<span class="num">${card.hp}</span></span>
+          </div>
+          <div class="ir-bottom">
+            CHRISTMAS 2026 <span class="sep">✦</span> <span class="tier">ILLUSTRATION RARE</span>
+          </div>
+        ` : ''}
+        ${card.illustrationRare && card.illustrationStyle === 'wreath' ? `
+          <div class="ir-badge">✦ ILLUSTRATION RARE ✦</div>
+        ` : ''}
         <div class="header">
           <div class="name">${card.name}</div>
           <div class="hp">HP<span class="num">${card.hp}</span></div>
@@ -2226,6 +3128,16 @@ function buildSceneDOM(card) {
     <div class="shockwave-2"></div>
     <div class="screen-darken"></div>
     <div class="flash-overlay"></div>
+
+    <!-- Christmas-only ambient snowfall; CSS gates display via .scene.xmas-pull -->
+    <div class="snowfall"></div>
+    ${card.christmas ? `
+      <div class="xmas-intro-screen"></div>
+      <div class="xmas-intro-banner">
+        🎁 A CHRISTMAS CARD! 🎁
+        <span class="viewer">FOR @${escapeHtml(card._gifter || 'you')}</span>
+      </div>
+    ` : ''}
   `;
 
   // Generate explosion sparks — random radial directions from the rip line
@@ -2271,6 +3183,32 @@ function buildSceneDOM(card) {
     }
     sparklesEl.appendChild(s);
   }
+
+  // Christmas: populate the ambient snowfall container with ~50 drifting flakes.
+  // Only materialised for Christmas pulls to avoid rendering cost on regular packs.
+  if (card.christmas) {
+    const snow = scene.querySelector('.snowfall');
+    if (snow) {
+      const flakes = ['❄', '❅', '❆', '*'];
+      for (let i = 0; i < 55; i++) {
+        const f = document.createElement('div');
+        f.className = 'snowflake';
+        f.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+        const size = 10 + Math.random() * 18;
+        const duration = 7 + Math.random() * 7;        // 7-14s fall time
+        const delay = -Math.random() * duration;       // stagger start positions
+        const sway = (Math.random() - .5) * 120;       // -60 to +60 px horizontal sway
+        f.style.left = `${Math.random() * 100}%`;
+        f.style.fontSize = `${size}px`;
+        f.style.animationDuration = `${duration}s`;
+        f.style.animationDelay = `${delay}s`;
+        f.style.setProperty('--sway', `${sway}px`);
+        f.style.opacity = (0.55 + Math.random() * 0.45).toFixed(2);
+        snow.appendChild(f);
+      }
+    }
+  }
+
   return scene;
 }
 
@@ -2297,6 +3235,10 @@ function preload(url) {
 }
 
 async function playPack(gifter, card, isNew) {
+  // Stamp gifter onto card so buildSceneDOM can bake it into the xmas intro
+  // banner. Separate param path kept for all the other animations.
+  card._gifter = gifter;
+
   // Build the scene
   const scene = buildSceneDOM(card);
   document.getElementById('stage').appendChild(scene);
@@ -2304,13 +3246,29 @@ async function playPack(gifter, card, isNew) {
   // Mark rarity tiers up-front so the matching CSS rules apply throughout
   if (card.shiny) scene.classList.add('shiny-pull');
   if (card.legendary) scene.classList.add('legendary-pull');
+  if (card.christmas) scene.classList.add('xmas-pull');
 
   // Preload art so the reveal doesn't show a blank face
   const sprites = cardSprites(card.id);
-  await preload(card.shiny ? sprites.shiny : sprites.standard);
+  await preload(card.customArtUrl || (card.shiny ? sprites.shiny : sprites.standard));
 
   // Show NEW badge if applicable (every pull is new since no dupes)
   if (isNew) scene.querySelector('.new-badge').classList.add('show');
+
+  // ========== CHRISTMAS CINEMATIC INTRO ==========
+  // Plays BEFORE the normal pack spin-in. Darkens the screen, slides in a
+  // big banner, chimes jingle bells, holds ~2.8s, then clears so the pack
+  // can enter as normal.
+  if (card.christmas) {
+    requestAnimationFrame(() => scene.classList.add('xmas-intro'));
+    await wait(50);
+    Sfx.xmasBells();
+    await wait(2800);
+    scene.classList.remove('xmas-intro');
+    scene.classList.add('xmas-intro-exit');
+    await wait(500);
+    scene.classList.remove('xmas-intro-exit');
+  }
 
   // === Dramatic Timeline (no front-face peek) =================
   // 0.0s  → 1.6s : pack SPINS in, lands facing camera
@@ -2389,25 +3347,63 @@ async function enqueueGift(gifter, count = 1) {
   count = Math.max(1, parseInt(count) || 1);
   const user = gifter || 'Anonymous';
 
-  // Add gifts to this viewer's credit balance
+  // ---- Regular pack economy (unchanged flow) ----
   let credits = await Store.getCredits(user);
   credits += count;
+  let packsEarned = Math.floor(credits / cfg.giftsPerPack);
+  let remainder = credits % cfg.giftsPerPack;
 
-  // How many packs do they earn now?
-  const packsEarned = Math.floor(credits / cfg.giftsPerPack);
-  const remainder = credits % cfg.giftsPerPack;
+  // ---- Christmas parallel economy ----
+  // Only runs inside the event window (Dec 8 → Jan 1). If the viewer has
+  // already completed all 12 Christmas cards, the overflow rule converts
+  // each threshold hit into +1 regular credit instead of a Christmas card.
+  let xmasPacksEarned = 0;
+  let xmasRemainder = 0;
+  let xmasOverflowToRegular = 0;
+  if (xmasEventActive()) {
+    const xmasCollection = await Store.getChristmasCollection(user);
+    const fullSet = Object.keys(xmasCollection).length >= CHRISTMAS_ROSTER.length;
+    let xmasCredits = await Store.getChristmasCredits(user);
+    xmasCredits += count;
+    const rawEarned = Math.floor(xmasCredits / XMAS_THRESHOLD);
+    xmasRemainder = xmasCredits % XMAS_THRESHOLD;
+    await Store.setChristmasCredits(user, xmasRemainder);
+    if (fullSet) {
+      // Viewer has all 12 — overflow each threshold into regular credits
+      xmasOverflowToRegular = rawEarned;
+      credits += xmasOverflowToRegular;
+      packsEarned = Math.floor(credits / cfg.giftsPerPack);
+      remainder = credits % cfg.giftsPerPack;
+    } else {
+      xmasPacksEarned = rawEarned;
+    }
+  }
+
   await Store.setCredits(user, remainder);
 
-  if (packsEarned === 0) {
-    // Not enough yet — show a "progress" banner and bail
-    showBanner(user, `🎁 +${count} sub${count>1?'s':''} → ${remainder}/${cfg.giftsPerPack} toward a pack`);
-    dbgStatus(`${user}: ${count} gifted, ${remainder}/${cfg.giftsPerPack}`);
+  if (packsEarned === 0 && xmasPacksEarned === 0) {
+    // Not enough for anything — show progress banner
+    const bits = [`${remainder}/${cfg.giftsPerPack} toward a pack`];
+    if (xmasEventActive() && xmasRemainder > 0) bits.push(`${xmasRemainder}/${XMAS_THRESHOLD} toward a 🎄 card`);
+    showBanner(user, `🎁 +${count} sub${count>1?'s':''} → ${bits.join(' · ')}`);
+    dbgStatus(`${user}: ${count} gifted, ${remainder}/${cfg.giftsPerPack}` + (xmasRemainder > 0 ? ` · xmas ${xmasRemainder}/${XMAS_THRESHOLD}` : ''));
     return;
   }
 
-  const totalCards = packsEarned * cfg.cardsPerPack;
-  queue.push({ gifter: user, total: totalCards, packsEarned, remainder, giftCount: count });
-  dbgStatus(`${user}: ${count} gifted → ${packsEarned} pack${packsEarned>1?'s':''} (carry: ${remainder})`);
+  if (packsEarned > 0) {
+    const totalCards = packsEarned * cfg.cardsPerPack;
+    queue.push({ gifter: user, total: totalCards, packsEarned, remainder, giftCount: count });
+  }
+  if (xmasPacksEarned > 0) {
+    // Christmas pack job — type: 'christmas' changes how drain() picks + saves
+    queue.push({ gifter: user, total: xmasPacksEarned, type: 'christmas', giftCount: count });
+  }
+
+  const dbgBits = [];
+  if (packsEarned > 0) dbgBits.push(`${packsEarned} pack${packsEarned>1?'s':''}`);
+  if (xmasPacksEarned > 0) dbgBits.push(`${xmasPacksEarned} 🎄 card${xmasPacksEarned>1?'s':''}`);
+  if (xmasOverflowToRegular > 0) dbgBits.push(`+${xmasOverflowToRegular} rollover`);
+  dbgStatus(`${user}: ${count} gifted → ${dbgBits.join(', ')} (carry: ${remainder})`);
   if (!busy) drain();
 }
 
@@ -2420,6 +3416,28 @@ async function drain() {
     while (queue.length) {
       const job = queue.shift();
       const gifter = job.gifter || 'Anonymous';
+
+      // ---- Christmas job branch — different picker, different storage ----
+      // Cards are chosen from the 12-slot Christmas roster, saved to
+      // /christmas_collection/<user>/<slug> instead of the regular dex.
+      // The overlay's cinematic intro + festive frame are triggered by
+      // card.christmas inside playPack.
+      if (job.type === 'christmas') {
+        let xmasCollection = await Store.getChristmasCollection(gifter);
+        const ownedCount = Object.keys(xmasCollection).filter(k => k !== '_meta').length;
+        showBanner(gifter, `🎄 ${job.total} Christmas card${job.total>1?'s':''} incoming · ${ownedCount}/${CHRISTMAS_ROSTER.length} collected`);
+        await wait(800);
+        for (let i = 0; i < job.total; i++) {
+          const pick = pickChristmasCardFor(xmasCollection);
+          if (!pick) break; // defensive — all 12 owned, shouldn't happen (overflow caught earlier)
+          const card = buildChristmasCard(pick);
+          await playPack(gifter, card, true);
+          xmasCollection = { ...xmasCollection, [pick.slug]: { name: pick.name, pulledAt: Date.now() } };
+          await Store.saveChristmasPull(gifter, pick, gifter);
+          await wait(400);
+        }
+        continue; // next job in queue
+      }
 
       let collection = await Store.getCollection(gifter);
       const totalOwned = countOwned(collection);
@@ -3274,6 +4292,36 @@ window.debugSetCount = debugSetCount;
 window.debugCompletion = debugCompletion;
 window.debugWildSpawn = debugWildSpawn;
 window.debugWipeAll = debugWipeAll;
+
+// Christmas event preview — call debugXmas() in devtools to fire a full
+// Christmas pack animation (cinematic intro + festive pack + wreathed card).
+//
+//   debugXmas()                                — random pick from 14-card roster
+//   debugXmas('charizard')                     — the chase
+//   debugXmas('santa-pikachu')
+//   debugXmas('ash-pikachu')
+//
+// Illustration rares — pass a 2nd arg to toggle the visual style A/B:
+//   debugXmas('winter-wonderland', 'minimal')  — Option B: TCG card look (full-bleed art, silver foil, overlaid name/HP)
+//   debugXmas('winter-wonderland', 'wreath')   — Option A: thinner wreath + holo badge
+//   debugXmas('a-pokemon-christmas', 'minimal')
+function debugXmas(slug, style) {
+  let entry;
+  if (slug) {
+    entry = CHRISTMAS_ROSTER.find(e => e.slug === slug);
+    if (!entry) { console.warn('[debugXmas] no roster entry for slug:', slug); return; }
+  } else {
+    entry = CHRISTMAS_ROSTER[Math.floor(Math.random() * CHRISTMAS_ROSTER.length)];
+  }
+  const card = buildChristmasCard(entry, style);
+  playPack('DebugUser', card, true);
+}
+window.debugXmas = debugXmas;
+// Also: press C to fire a Christmas test pull (random roster entry)
+window.addEventListener('keydown', (e) => {
+  if (!DEBUG) return;
+  if (e.key.toLowerCase() === 'c') debugXmas();
+});
 
 // Hotkey for testing in a real browser (not OBS): press G to fire a test gift
 window.addEventListener('keydown', (e) => {

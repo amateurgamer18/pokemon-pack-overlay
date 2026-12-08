@@ -1956,6 +1956,184 @@
     color: var(--navy-dark);
     font-weight: 800;
   }
+  /* ============================================================
+     CHRISTMAS EVENT 2026 — dex tab styling
+     Toggled visible when currentDex === 'christmas' in render().
+     ============================================================ */
+  .dex-tab[data-dex="christmas"].active {
+    background: linear-gradient(135deg, #c8162d 0%, #0c6b2e 100%);
+    color: #fff;
+    border-color: #ffcc33;
+    box-shadow: 0 4px 12px rgba(220,30,30,.35), 0 0 0 2px #ffcc33 inset;
+  }
+  .dex-tab[data-dex="christmas"].active .dex-tab-count {
+    background: rgba(0,0,0,.3);
+    color: #ffcc33;
+  }
+
+  #christmas-view { display: none; margin-top: 16px; }
+
+  .xmas-hero {
+    background: linear-gradient(135deg, rgba(200,22,45,.15) 0%, rgba(12,107,46,.15) 100%);
+    border: 2px solid #c8162d;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .xmas-hero h2 {
+    margin: 0 0 6px;
+    color: #c8162d;
+    font-size: 24px;
+    letter-spacing: 1px;
+  }
+  .xmas-hero .sub {
+    color: var(--text-dim);
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+  .xmas-hero .progress-wrap {
+    background: rgba(0,0,0,.15);
+    border-radius: 999px;
+    height: 20px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255,203,5,.3);
+  }
+  .xmas-hero .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #c8162d 0%, #ffcc33 50%, #0c6b2e 100%);
+    transition: width .6s ease-out;
+    box-shadow: 0 0 10px rgba(255,210,80,.6);
+  }
+  .xmas-hero .progress-label {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    color: #fff;
+    font-weight: 900;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-shadow: 0 1px 2px rgba(0,0,0,.6);
+  }
+  .xmas-hero .event-note {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .xmas-hero .event-note .tag {
+    display: inline-block;
+    background: #c8162d;
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    font-size: 10px;
+    margin-right: 6px;
+  }
+  .xmas-hero.complete {
+    background: linear-gradient(135deg, rgba(255,210,80,.25) 0%, rgba(200,22,45,.2) 50%, rgba(12,107,46,.25) 100%);
+    border-color: #ffcc33;
+    box-shadow: 0 0 40px rgba(255,210,80,.4);
+  }
+
+  .xmas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .xmas-card {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 3px solid #8f0e1e;
+    box-shadow: 0 0 0 1px #0c6b2e inset, 0 6px 14px rgba(0,0,0,.35);
+    background: #fff8f0;
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .xmas-card:hover { transform: translateY(-3px); box-shadow: 0 0 0 1px #0c6b2e inset, 0 10px 20px rgba(0,0,0,.45); }
+  .xmas-card .art {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #fff8f0 0%, #ffe8e8 100%);
+  }
+  .xmas-card .art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .xmas-card .label {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.85) 100%);
+    padding: 20px 10px 8px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    text-align: center;
+    letter-spacing: .5px;
+    text-shadow: 0 1px 2px rgba(0,0,0,.8);
+  }
+  .xmas-card .rarity-badge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    padding: 2px 6px;
+    background: linear-gradient(135deg, #ffcc33 0%, #fff8c0 50%, #ffcc33 100%);
+    background-size: 200% 200%;
+    animation: xmasBadgeShine 2s linear infinite;
+    color: #8f0e1e;
+    border-radius: 3px;
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    border: 1px solid #8f0e1e;
+    box-shadow: 0 1px 3px rgba(0,0,0,.4);
+    z-index: 3;
+  }
+  @keyframes xmasBadgeShine {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 200% 0%; }
+  }
+  .xmas-card.chase { border-color: #ffcc33; box-shadow: 0 0 0 1px #c8162d inset, 0 6px 14px rgba(255,210,80,.4); }
+  .xmas-card.ir    { border-color: #c0c0c0; box-shadow: 0 0 0 1px #0a0a0a inset, 0 6px 18px rgba(200,200,255,.5); }
+  .xmas-card.ir .art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.3) 50%, transparent 70%);
+    background-size: 250% 250%;
+    background-position: -150% 0%;
+    animation: xmasHoloSweep 3s linear infinite;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+  @keyframes xmasHoloSweep {
+    0%   { background-position: -150% 0%; }
+    100% { background-position:  150% 0%; }
+  }
+  .xmas-card.missing { opacity: .55; filter: grayscale(.85); }
+  .xmas-card.missing .art::before {
+    content: '?';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    color: rgba(0,0,0,.4);
+    font-size: 80px;
+    font-weight: 900;
+    font-family: 'Impact', 'Arial Black', sans-serif;
+    z-index: 2;
+  }
+  .xmas-card.missing .label { color: rgba(255,255,255,.7); font-style: italic; }
+
 </style>
 </head>
 <body>
@@ -2088,6 +2266,10 @@
       <span class="dex-tab-label">Shiny Dex ✦</span>
       <span class="dex-tab-count" id="dex-count-shiny">0/151</span>
     </button>
+    <button class="dex-tab" data-dex="christmas" id="dex-tab-christmas" style="display:none;">
+      <span class="dex-tab-label">🎄 Christmas</span>
+      <span class="dex-tab-count" id="dex-count-christmas">0/14</span>
+    </button>
   </div>
 
   <!-- Filter tabs -->
@@ -2100,6 +2282,23 @@
 
   <!-- Grid -->
   <div class="grid" id="grid"></div>
+
+  <!-- Christmas 2026 collection view — only visible when currentDex === 'christmas' -->
+  <div id="christmas-view">
+    <div class="xmas-hero" id="xmas-hero">
+      <h2>🎄 Christmas Collection 2026</h2>
+      <div class="sub">Every gift sub or 500 kicks earns a Christmas credit. Collect all 14 festive cards before the event ends on January 1st.</div>
+      <div class="progress-wrap">
+        <div class="progress-fill" id="xmas-progress-fill" style="width:0%"></div>
+        <span class="progress-label" id="xmas-progress-label">0 / 14</span>
+      </div>
+      <div class="event-note">
+        <span class="tag">LIVE</span>
+        <span id="xmas-event-status">Event runs Dec 8 2026 → Jan 1 2027</span>
+      </div>
+    </div>
+    <div class="xmas-grid" id="xmas-grid"></div>
+  </div>
 
   <!-- Type breakdown -->
   <h2 class="section-title"><span class="icon">📊</span> Type Coverage</h2>
@@ -2179,6 +2378,39 @@ let currentDisplay = rawCurrentUser;         // shown to viewers — updated fro
 let currentFilter = 'all';
 let currentDex = 'standard'; // 'standard' or 'shiny' — variant tab selection
 let collection = {};
+let christmasCollection = {};
+let christmasCredits = 0;
+
+// Christmas event window — matches overlay.html. Tab hidden outside the window
+// unless ?xmasdebug=1 is in the URL (lets Steven preview out-of-season).
+const XMAS_EVENT_START = new Date('2026-12-08T00:00:00').getTime();
+const XMAS_EVENT_END   = new Date('2027-01-01T00:00:00').getTime();
+const XMAS_THRESHOLD   = 5;
+
+// Must match the roster in overlay.html — duplicated here because pokedex.html
+// is a separate page. Keep these in sync when editing.
+const CHRISTMAS_ROSTER = [
+  { slug: 'bulbasaur',             name: 'Bulbasaur'             },
+  { slug: 'charmander',            name: 'Charmander'            },
+  { slug: 'squirtle',              name: 'Squirtle'              },
+  { slug: 'santa-pikachu',         name: 'Santa Pikachu'         },
+  { slug: 'festive-pikachu',       name: 'Festive Pikachu'       },
+  { slug: 'ash-pikachu',           name: 'Ash & Pikachu'         },
+  { slug: 'eevee',                 name: 'Eevee'                 },
+  { slug: 'jigglypuff',            name: 'Jigglypuff'            },
+  { slug: 'snorlax',               name: 'Snorlax'               },
+  { slug: 'meowth',                name: 'Meowth'                },
+  { slug: 'gengar',                name: 'Gengar'                },
+  { slug: 'charizard',             name: 'Charizard',             chase: true          },
+  { slug: 'a-pokemon-christmas',   name: 'A Pokémon Christmas',   illustrationRare: true },
+  { slug: 'winter-wonderland',     name: 'Winter Wonderland',     illustrationRare: true },
+];
+
+function xmasEventActive() {
+  if (new URLSearchParams(location.search).get('xmasdebug') === '1') return true;
+  const now = Date.now();
+  return now >= XMAS_EVENT_START && now < XMAS_EVENT_END;
+}
 
 /* ============================================================
    AUTH STATE — who is logged in (independent of who is being viewed)
@@ -3386,6 +3618,85 @@ async function fetchAllCollections() {
   }
 }
 
+/* ---- Christmas event 2026 fetches ---- */
+async function fetchChristmasCollection(user) {
+  if (!cfg.firebaseUrl) return {};
+  const k = userKey(user);
+  try {
+    const r = await fetch(`${cfg.firebaseUrl.replace(/\/$/,'')}/christmas_collection/${encodeURIComponent(k)}.json`);
+    if (!r.ok) return {};
+    const v = await r.json();
+    return (v && typeof v === 'object') ? v : {};
+  } catch (e) {
+    console.warn('xmas collection fetch failed:', e);
+    return {};
+  }
+}
+async function fetchChristmasCredits(user) {
+  if (!cfg.firebaseUrl) return 0;
+  const k = userKey(user);
+  try {
+    const r = await fetch(`${cfg.firebaseUrl.replace(/\/$/,'')}/christmas_credits/${encodeURIComponent(k)}.json`);
+    if (!r.ok) return 0;
+    const v = await r.json();
+    return typeof v === 'number' ? v : 0;
+  } catch (e) { return 0; }
+}
+
+/* ---- Christmas grid render ---- */
+function renderChristmas() {
+  const owned = Object.keys(christmasCollection).filter(k => k !== '_meta');
+  const total = CHRISTMAS_ROSTER.length;
+  const ownedCount = owned.length;
+
+  // Progress bar + label
+  const pct = Math.round((ownedCount / total) * 100);
+  const fill = document.getElementById('xmas-progress-fill');
+  const label = document.getElementById('xmas-progress-label');
+  if (fill) fill.style.width = pct + '%';
+  if (label) label.textContent = `${ownedCount} / ${total}`;
+
+  // Tab count badge
+  const tabCount = document.getElementById('dex-count-christmas');
+  if (tabCount) tabCount.textContent = `${ownedCount}/${total}`;
+
+  // Event status + hero accent on completion
+  const hero = document.getElementById('xmas-hero');
+  const status = document.getElementById('xmas-event-status');
+  if (hero) hero.classList.toggle('complete', ownedCount >= total);
+  if (status) {
+    if (ownedCount >= total) {
+      status.textContent = `✦ Complete! All ${total} Christmas cards collected`;
+    } else {
+      const needed = (total - ownedCount) * XMAS_THRESHOLD - christmasCredits;
+      status.textContent = `${total - ownedCount} to go · ~${Math.max(0, needed)} more subs to finish the set`;
+    }
+  }
+
+  // The 14-card grid
+  const grid = document.getElementById('xmas-grid');
+  if (!grid) return;
+  grid.innerHTML = CHRISTMAS_ROSTER.map(entry => {
+    const have = !!christmasCollection[entry.slug];
+    const classes = ['xmas-card'];
+    if (have) classes.push('owned'); else classes.push('missing');
+    if (entry.chase) classes.push('chase');
+    if (entry.illustrationRare) classes.push('ir');
+    const badge = entry.illustrationRare
+      ? '<div class="rarity-badge">ILLUSTRATION RARE</div>'
+      : entry.chase
+        ? '<div class="rarity-badge">★ CHASE</div>'
+        : '';
+    return `
+      <div class="${classes.join(' ')}" title="${escapeHtml(entry.name)}${have ? '' : ' (not yet collected)'}">
+        <div class="art">${have ? `<img src="assets/christmas-cards/${entry.slug}.webp" alt="${escapeHtml(entry.name)}" loading="lazy">` : ''}</div>
+        ${badge}
+        <div class="label">${have ? escapeHtml(entry.name) : '???'}</div>
+      </div>
+    `;
+  }).join('');
+}
+
 async function fetchCompleters() {
   if (cfg.firebaseUrl) {
     try {
@@ -3591,6 +3902,21 @@ function computeStats(col) {
    RENDER
    ============================================================ */
 function render() {
+  // Christmas tab: completely different view — hide the normal dex sections,
+  // show the 14-card xmas grid. All regular-dex rendering below is skipped.
+  const isXmas = currentDex === 'christmas';
+  const xmasView = document.getElementById('christmas-view');
+  if (xmasView) xmasView.style.display = isXmas ? '' : 'none';
+  // Hide the regular grid + filter bar when on Christmas tab
+  const normalGrid = document.getElementById('grid');
+  const filterBar = document.getElementById('filters');
+  if (normalGrid) normalGrid.style.display = isXmas ? 'none' : '';
+  if (filterBar) filterBar.style.display = isXmas ? 'none' : '';
+  if (isXmas) {
+    renderChristmas();
+    return;
+  }
+
   const stats = computeStats(collection);
   const { standardsCount, shiniesCount, uniqueCount, legendaryCount, totalSlots } = stats;
 
@@ -3607,6 +3933,11 @@ function render() {
   // Variant tab counts
   document.getElementById('dex-count-standard').textContent = `${standardsCount}/151`;
   document.getElementById('dex-count-shiny').textContent = `${shiniesCount}/151`;
+  // Christmas tab count — always kept current so viewers see progress even
+  // while browsing standard/shiny dex.
+  const xmasOwned = Object.keys(christmasCollection).filter(k => k !== '_meta').length;
+  const xmasEl = document.getElementById('dex-count-christmas');
+  if (xmasEl) xmasEl.textContent = `${xmasOwned}/${CHRISTMAS_ROSTER.length}`;
 
   // Streak
   const streak = calculateStreak(collection);
@@ -4133,12 +4464,20 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal()
    PAGE WIRE-UP
    ============================================================ */
 async function load() {
-  // Fetch auth + collection + team in parallel — independent network calls
-  const [_, coll, team] = await Promise.all([
+  // Fetch auth + collection + team + christmas state in parallel
+  const [_, coll, team, xcol, xcred] = await Promise.all([
     fetchAuthState(),
     fetchCollection(currentUser),
     fetchTeam(currentUser),
+    fetchChristmasCollection(currentUser),
+    fetchChristmasCredits(currentUser),
   ]);
+  christmasCollection = xcol || {};
+  christmasCredits = typeof xcred === 'number' ? xcred : 0;
+  // Christmas tab is only visible during the event window (Dec 8 → Jan 1).
+  // ?xmasdebug=1 overrides for out-of-season previews.
+  const tabEl = document.getElementById('dex-tab-christmas');
+  if (tabEl) tabEl.style.display = xmasEventActive() ? '' : 'none';
   // Only overwrite collection if the fetch actually succeeded. On a transient
   // Firebase blip, fetchCollection returns null — in that case keep showing
   // the last good data instead of blanking the dex for every viewer.
