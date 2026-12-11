@@ -2067,6 +2067,10 @@
    CONFIG & STATE
    ============================================================ */
 const Q = new URLSearchParams(location.search);
+// Static card preview mode — triggered by ?card=<slug>. Used by the pokedex
+// lightbox (iframe) to render a single Christmas card using the exact overlay
+// styling. Skips websocket, wild spawns, debug UI, Firebase polling, etc.
+const STATIC_CARD_MODE = Q.has('card');
 const cfg = Object.assign({
   // Streamer.bot WebSocket (defaults match Streamer.bot's defaults)
   streamerbotHost: '127.0.0.1',
@@ -3668,7 +3672,7 @@ function handleSbMessage(msg) {
   }
 }
 
-connect();
+if (!STATIC_CARD_MODE) connect();
 
 /* ============================================================
    WILD POKÉMON SPAWN SYSTEM
@@ -4232,7 +4236,43 @@ function startWildSpawnSystem() {
   });
 }
 
-startWildSpawnSystem();
+if (!STATIC_CARD_MODE) startWildSpawnSystem();
+
+/* ============================================================
+   STATIC CARD MODE — single Christmas card for the dex lightbox.
+   Triggered by ?card=<slug>. Builds a scene, snaps it straight into the
+   revealed+settled state with the pack hidden, then stops. No animations,
+   no sounds, no network traffic. The dex pokedex.html uses this via iframe
+   so the lightbox shows the exact same card the viewer saw on their pull.
+   ============================================================ */
+if (STATIC_CARD_MODE) {
+  const _staticSlug = Q.get('card');
+  const _entry = CHRISTMAS_ROSTER.find(e => e.slug === _staticSlug);
+  if (_entry) {
+    // Hide unrelated chrome
+    const _dbg = document.getElementById('debug'); if (_dbg) _dbg.style.display = 'none';
+    const _banner = document.getElementById('banner'); if (_banner) _banner.style.display = 'none';
+    const _cred = document.getElementById('overlay-credit'); if (_cred) _cred.style.display = 'none';
+    document.body.style.background = 'transparent';
+    // Build the Christmas card scene and jump straight to revealed+settled
+    const _card = buildChristmasCard(_entry);
+    _card._gifter = '';
+    const _scene = buildSceneDOM(_card);
+    _scene.classList.add('xmas-pull', 'enter', 'opened', 'charging', 'flashing', 'revealed', 'settled');
+    const _stage = document.getElementById('stage');
+    _stage.classList.add('active');
+    _stage.appendChild(_scene);
+    // Hide the pack (already "opened"), the NEW! badge, and the intro overlays
+    const _pack = _scene.querySelector('.pack');       if (_pack) _pack.style.display = 'none';
+    const _nb = _scene.querySelector('.new-badge');    if (_nb) _nb.style.display = 'none';
+    const _is = _scene.querySelector('.xmas-intro-screen'); if (_is) _is.style.display = 'none';
+    const _ib = _scene.querySelector('.xmas-intro-banner'); if (_ib) _ib.style.display = 'none';
+    // Ambient snow is nice to keep, but suppress the pack-burst sparks
+    const _burst = _scene.querySelector('.pack-burst'); if (_burst) _burst.style.display = 'none';
+  } else {
+    document.body.innerHTML = '<div style="color:#fff;font-family:sans-serif;padding:40px;">Unknown Christmas card: ' + escapeHtml(_staticSlug) + '</div>';
+  }
+}
 
 /* ============================================================
    DEBUG HELPERS (only visible with ?debug=1)

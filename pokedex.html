@@ -2184,38 +2184,14 @@
     justify-content: center;
     box-shadow: 0 4px 10px rgba(0,0,0,.5);
   }
-  .xmas-lightbox .lb-art {
-    max-width: 100%;
-    max-height: 70vh;
-    border-radius: 8px;
+  .xmas-lightbox .lb-frame {
+    width: 480px;
+    height: 680px;
+    max-width: 92vw;
+    max-height: 80vh;
+    border: 0;
     display: block;
-    object-fit: contain;
-    margin: 0 auto;
-    border: 2px solid #0c6b2e;
-  }
-  .xmas-lightbox .lb-name {
-    text-align: center;
-    color: #c8162d;
-    font-size: 24px;
-    font-weight: 900;
-    letter-spacing: 1px;
-  }
-  .xmas-lightbox .lb-meta {
-    text-align: center;
-    color: #0c6b2e;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-  }
-  .xmas-lightbox .lb-meta .tier {
-    display: inline-block;
-    margin-left: 8px;
-    padding: 2px 8px;
-    background: #ffcc33;
-    color: #8f0e1e;
-    border: 1px solid #8f0e1e;
-    border-radius: 3px;
-    font-size: 10px;
+    background: transparent;
   }
 
 </style>
@@ -2384,13 +2360,15 @@
     <div class="xmas-grid" id="xmas-grid"></div>
   </div>
 
-  <!-- Christmas card lightbox — opens on click of an owned xmas card -->
+  <!-- Christmas card lightbox — opens on click of an owned xmas card.
+       Uses an iframe into overlay.html?card=<slug> so the lightbox renders
+       the EXACT same card the viewer saw during pack opening (identical
+       wreath, ribbon, lights, illustration-rare treatment). Zero CSS
+       duplication between the two pages. -->
   <div class="xmas-lightbox" id="xmas-lightbox" onclick="closeXmasLightbox(event)">
     <div class="box" onclick="event.stopPropagation()">
       <button class="lb-close" onclick="closeXmasLightbox()" aria-label="Close">×</button>
-      <img class="lb-art" id="xmas-lb-art" alt="" />
-      <div class="lb-name" id="xmas-lb-name"></div>
-      <div class="lb-meta" id="xmas-lb-meta"></div>
+      <iframe class="lb-frame" id="xmas-lb-frame" src="about:blank" title="Christmas card"></iframe>
     </div>
   </div>
 
@@ -3790,24 +3768,21 @@ function renderChristmas() {
   }).join('');
 }
 
-/* ---- Christmas card lightbox (click an owned card to see full art) ---- */
+/* ---- Christmas card lightbox (click an owned card to see full art) ----
+   Points an iframe at overlay.html?card=<slug> which renders the exact
+   Christmas card in revealed+settled state. Identical pixels to the pack
+   reveal. Setting src blank on close to kill any lingering animations. */
 function openXmasLightbox(slug) {
   const entry = CHRISTMAS_ROSTER.find(e => e.slug === slug);
   if (!entry) return;
-  document.getElementById('xmas-lb-art').src = `christmas-cards/${entry.slug}.webp`;
-  document.getElementById('xmas-lb-name').textContent = entry.name;
-  const tier = entry.illustrationRare
-    ? '<span class="tier">ILLUSTRATION RARE</span>'
-    : entry.chase
-      ? '<span class="tier">★ CHASE</span>'
-      : '';
-  document.getElementById('xmas-lb-meta').innerHTML = `CHRISTMAS 2026 ✦ ${entry.name}${tier}`;
+  document.getElementById('xmas-lb-frame').src = `overlay.html?card=${encodeURIComponent(slug)}`;
   document.getElementById('xmas-lightbox').classList.add('show');
 }
 function closeXmasLightbox(ev) {
-  // Only close on direct clicks of the backdrop or the explicit close button —
-  // inner-box clicks are stop-propagated so they don't trigger this.
-  document.getElementById('xmas-lightbox').classList.remove('show');
+  const lb = document.getElementById('xmas-lightbox');
+  lb.classList.remove('show');
+  // Blank the iframe src so audio/animations don't keep running in the background
+  document.getElementById('xmas-lb-frame').src = 'about:blank';
 }
 // Esc key also closes
 document.addEventListener('keydown', e => {
