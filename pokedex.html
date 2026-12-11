@@ -2138,6 +2138,85 @@
     z-index: 2;
   }
   .xmas-card.missing .label { color: rgba(255,255,255,.7); font-style: italic; }
+  .xmas-card.owned { cursor: pointer; }
+
+  /* Christmas card lightbox — click an owned card to see the full art */
+  .xmas-lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    padding: 24px;
+    cursor: pointer;
+  }
+  .xmas-lightbox.show { display: flex; }
+  .xmas-lightbox .box {
+    position: relative;
+    max-width: min(560px, 92vw);
+    max-height: 92vh;
+    background: linear-gradient(180deg, #fff8f0 0%, #ffe8e8 100%);
+    border: 4px solid #8f0e1e;
+    border-radius: 14px;
+    box-shadow: 0 0 0 4px #0c6b2e, 0 0 0 8px #ffcc33, 0 20px 60px rgba(0,0,0,.6), 0 0 80px rgba(255,210,80,.5);
+    padding: 20px;
+    cursor: default;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .xmas-lightbox .lb-close {
+    position: absolute;
+    top: -14px; right: -14px;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: #c8162d;
+    border: 3px solid #ffcc33;
+    color: #fff;
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,.5);
+  }
+  .xmas-lightbox .lb-art {
+    max-width: 100%;
+    max-height: 70vh;
+    border-radius: 8px;
+    display: block;
+    object-fit: contain;
+    margin: 0 auto;
+    border: 2px solid #0c6b2e;
+  }
+  .xmas-lightbox .lb-name {
+    text-align: center;
+    color: #c8162d;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 1px;
+  }
+  .xmas-lightbox .lb-meta {
+    text-align: center;
+    color: #0c6b2e;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+  }
+  .xmas-lightbox .lb-meta .tier {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 8px;
+    background: #ffcc33;
+    color: #8f0e1e;
+    border: 1px solid #8f0e1e;
+    border-radius: 3px;
+    font-size: 10px;
+  }
 
 </style>
 </head>
@@ -2303,6 +2382,16 @@
       </div>
     </div>
     <div class="xmas-grid" id="xmas-grid"></div>
+  </div>
+
+  <!-- Christmas card lightbox — opens on click of an owned xmas card -->
+  <div class="xmas-lightbox" id="xmas-lightbox" onclick="closeXmasLightbox(event)">
+    <div class="box" onclick="event.stopPropagation()">
+      <button class="lb-close" onclick="closeXmasLightbox()" aria-label="Close">×</button>
+      <img class="lb-art" id="xmas-lb-art" alt="" />
+      <div class="lb-name" id="xmas-lb-name"></div>
+      <div class="lb-meta" id="xmas-lb-meta"></div>
+    </div>
   </div>
 
   <!-- Type breakdown -->
@@ -3692,7 +3781,7 @@ function renderChristmas() {
         ? '<div class="rarity-badge">★ CHASE</div>'
         : '';
     return `
-      <div class="${classes.join(' ')}" title="${escapeHtml(entry.name)}${have ? '' : ' (not yet collected)'}">
+      <div class="${classes.join(' ')}" title="${escapeHtml(entry.name)}${have ? '' : ' (not yet collected)'}" ${have ? `onclick="openXmasLightbox('${entry.slug}')"` : ''}>
         <div class="art">${have ? `<img src="christmas-cards/${entry.slug}.webp" alt="${escapeHtml(entry.name)}" loading="lazy">` : ''}</div>
         ${badge}
         <div class="label">${have ? escapeHtml(entry.name) : '???'}</div>
@@ -3700,6 +3789,33 @@ function renderChristmas() {
     `;
   }).join('');
 }
+
+/* ---- Christmas card lightbox (click an owned card to see full art) ---- */
+function openXmasLightbox(slug) {
+  const entry = CHRISTMAS_ROSTER.find(e => e.slug === slug);
+  if (!entry) return;
+  document.getElementById('xmas-lb-art').src = `christmas-cards/${entry.slug}.webp`;
+  document.getElementById('xmas-lb-name').textContent = entry.name;
+  const tier = entry.illustrationRare
+    ? '<span class="tier">ILLUSTRATION RARE</span>'
+    : entry.chase
+      ? '<span class="tier">★ CHASE</span>'
+      : '';
+  document.getElementById('xmas-lb-meta').innerHTML = `CHRISTMAS 2026 ✦ ${entry.name}${tier}`;
+  document.getElementById('xmas-lightbox').classList.add('show');
+}
+function closeXmasLightbox(ev) {
+  // Only close on direct clicks of the backdrop or the explicit close button —
+  // inner-box clicks are stop-propagated so they don't trigger this.
+  document.getElementById('xmas-lightbox').classList.remove('show');
+}
+// Esc key also closes
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const lb = document.getElementById('xmas-lightbox');
+    if (lb && lb.classList.contains('show')) lb.classList.remove('show');
+  }
+});
 
 async function fetchCompleters() {
   if (cfg.firebaseUrl) {

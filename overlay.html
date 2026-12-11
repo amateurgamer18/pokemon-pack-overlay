@@ -627,23 +627,6 @@
     filter: drop-shadow(0 6px 10px rgba(0,0,0,.55));
   }
 
-  /* Full-screen backdrop for Christmas pulls — one of the Etsy composite scenes
-     fills the background at low opacity so the whole animation feels themed,
-     even behind the pack. Only visible on xmas-pull scenes. */
-  .xmas-pack-backdrop {
-    position: absolute;
-    inset: 0;
-    background: url('christmas-cards/pack-backdrop.webp') center / cover no-repeat;
-    opacity: 0;
-    transition: opacity .9s ease-out;
-    pointer-events: none;
-    z-index: 1;
-    filter: brightness(.6) saturate(1.1);
-  }
-  .scene.xmas-pull .xmas-pack-backdrop { opacity: .22; }
-  .scene.xmas-pull.xmas-intro .xmas-pack-backdrop { opacity: .5; }
-  .scene.xmas-pull.exit .xmas-pack-backdrop { opacity: 0; }
-
   /* Replace the white firework sparks with drifting snowflakes */
   .scene.xmas-pull .pack-burst .spark {
     background: none !important;
@@ -3151,7 +3134,6 @@ function buildSceneDOM(card) {
     <!-- Christmas-only ambient snowfall; CSS gates display via .scene.xmas-pull -->
     <div class="snowfall"></div>
     ${card.christmas ? `
-      <div class="xmas-pack-backdrop"></div>
       <div class="xmas-intro-screen"></div>
       <div class="xmas-intro-banner">
         🎁 A CHRISTMAS CARD! 🎁
