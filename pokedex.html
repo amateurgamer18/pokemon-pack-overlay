@@ -3673,8 +3673,7 @@ function renderChristmas() {
     if (ownedCount >= total) {
       status.textContent = `✦ Complete! All ${total} Christmas cards collected`;
     } else {
-      const needed = (total - ownedCount) * XMAS_THRESHOLD - christmasCredits;
-      status.textContent = `${total - ownedCount} to go · ~${Math.max(0, needed)} more subs to finish the set`;
+      status.textContent = `${total - ownedCount} to go`;
     }
   }
 
